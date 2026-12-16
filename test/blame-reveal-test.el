@@ -6,6 +6,7 @@
 (require 'blame-reveal)
 (require 'blame-reveal-focus)
 (require 'blame-reveal-recursive)
+(require 'blame-reveal-transient)
 
 (defun blame-reveal-test--git (&rest args)
   "Run local Git with ARGS in `default-directory'."
@@ -69,6 +70,24 @@ The summary marker makes this test independent of face and icon rendering."
             collect (cons (overlay-get overlay 'blame-reveal-test-block-start)
                           (overlay-get overlay 'blame-reveal-test-summary)))
    (lambda (left right) (< (car left) (car right)))))
+
+(ert-deftest blame-reveal-fringe-toggle-refreshes-current-buffer ()
+  "The local fringe switch redraws the buffer and header once."
+  (save-window-excursion
+    (with-temp-buffer
+      (switch-to-buffer (current-buffer))
+      (setq-local blame-reveal-mode t)
+      (let ((initial (default-value 'blame-reveal-show-uncommitted-fringe))
+            (renders 0) (headers 0))
+        (cl-letf (((symbol-function 'blame-reveal--recolor-and-render)
+                   (lambda () (cl-incf renders)))
+                  ((symbol-function 'blame-reveal--force-update-header)
+                   (lambda () (cl-incf headers))))
+          (execute-kbd-macro (kbd "C-c C-l m = u q")))
+        (should (eq blame-reveal-show-uncommitted-fringe (not initial)))
+        (should (eq (default-value 'blame-reveal-show-uncommitted-fringe) initial))
+        (should (= renders 1))
+        (should (= headers 1))))))
 
 (ert-deftest blame-reveal-revert-clears-block-overlays-and-refreshes-once ()
   "Reverting a live mode buffer matches a freshly opened buffer exactly.

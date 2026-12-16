@@ -6,7 +6,6 @@
 ;; Maintainer: Lucius Chen <chenyh572@gmail.com>
 ;; Version: 0.5
 ;; Keywords: convenience, vc, git
-;; Package-Requires: ((emacs "28.1") (transient "0.4.0"))
 ;; URL: https://github.com/LuciusChen/blame-reveal
 
 ;; SPDX-License-Identifier: GPL-3.0-or-later
@@ -139,7 +138,7 @@ Now uses unified flicker-free system - no special handling needed."
 
 ;;; Boolean Variable Class
 
-(defclass blame-reveal-boolean-variable (transient-lisp-variable)
+(defclass blame-reveal-boolean-variable (blame-reveal-lisp-variable)
   ((on-label :initarg :on-label :initform "On")
    (off-label :initarg :off-label :initform "Off"))
   "Boolean variable class for blame-reveal.")
